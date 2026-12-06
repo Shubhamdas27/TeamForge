@@ -1,0 +1,938 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Workspace {
+  id        String    @id @default(uuid()) @db.Uuid
+  name      String    @db.VarChar(80)
+  slug      String    @unique @db.VarChar(48)
+  logoUrl   String?   @map("logo_url")
+  timezone        String    @default("UTC") @db.VarChar(64)
+  plan            String    @default("free") @db.VarChar(24)
+  dashboardConfig Json?     @map("dashboard_config")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  roles            Role[]
+  members          Member[]
+  teams            Team[]
+  teamMembers      TeamMember[]
+  invites          WorkspaceInvite[]
+  channels         Channel[]
+  channelMembers   ChannelMember[]
+  messages         Message[]
+  messageReactions MessageReaction[]
+  leaveTypes       LeaveType[]
+  leaveBalances    LeaveBalance[]
+  leaveRequests    LeaveRequest[]
+  holidays         Holiday[]
+  attendances      Attendance[]
+  payrolls         Payroll[]
+  reviewCycles     ReviewCycle[]
+  reviews          Review[]
+  onboardingLists  OnboardingChecklist[]
+  checklistItems   ChecklistItem[]
+  pipelineStages   PipelineStage[]
+  customFields     CustomField[]
+  leadScoringRules LeadScoringRule[]
+  leads            Lead[]
+  leadActivities   LeadActivity[]
+  kbTemplates             Template[]
+  pages                   Page[]
+  pageVersions            PageVersion[]
+  pageComments            Comment[]
+  notifications           Notification[]
+  notificationPreferences NotificationPreference[]
+  pushSubscriptions       PushSubscription[]
+  googleCalendarConns     GoogleCalendarConnection[]
+  subscription            Subscription?
+  feedbackItems           Feedback[]
+
+  @@index([slug])
+  @@index([deletedAt])
+  @@map("workspaces")
+}
+
+model User {
+  id        String   @id @default(uuid()) @db.Uuid
+  clerkId   String   @unique @map("clerk_id") @db.VarChar(128)
+  email     String   @unique @db.VarChar(255)
+  firstName String?  @map("first_name") @db.VarChar(80)
+  lastName  String?  @map("last_name") @db.VarChar(80)
+  avatarUrl String?  @map("avatar_url")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  memberships Member[]
+
+  @@index([clerkId])
+  @@index([email])
+  @@map("users")
+}
+
+model Role {
+  id          String    @id @default(uuid()) @db.Uuid
+  workspaceId String    @map("workspace_id") @db.Uuid
+  name        String    @db.VarChar(60)
+  description String?   @db.VarChar(240)
+  isSystem    Boolean   @default(false) @map("is_system")
+  permissions Json      @default("[]")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  workspace Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  members   Member[]
+  invites   WorkspaceInvite[]
+
+  @@unique([workspaceId, name])
+  @@index([workspaceId])
+  @@index([deletedAt])
+  @@map("roles")
+}
+
+model Member {
+  id          String    @id @default(uuid()) @db.Uuid
+  workspaceId String    @map("workspace_id") @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  roleId      String    @map("role_id") @db.Uuid
+  joinedAt    DateTime  @default(now()) @map("joined_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  workspace        Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role             Role              @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  teamMemberships  TeamMember[]
+  sentInvites      WorkspaceInvite[]
+  createdChannels  Channel[]         @relation("ChannelCreator")
+  channelMembers   ChannelMember[]
+  messages         Message[]         @relation("MessageAuthor")
+  pinnedMessages   Message[]         @relation("MessagePinner")
+  messageReactions MessageReaction[]
+  leaveBalances    LeaveBalance[]
+  leaveRequests    LeaveRequest[]    @relation("LeaveRequester")
+  approvedLeaves   LeaveRequest[]    @relation("LeaveApprover")
+  attendances      Attendance[]
+  payroll          Payroll?          @relation("PayrollRecipient")
+  updatedPayrolls  Payroll[]         @relation("PayrollUpdater")
+  createdCycles    ReviewCycle[]     @relation("ReviewCycleCreator")
+  reviewsReceived  Review[]          @relation("Reviewee")
+  reviewsGiven     Review[]          @relation("Reviewer")
+  onboardings      OnboardingChecklist[] @relation("OnboardingAssignee")
+  assignedOnboardings OnboardingChecklist[] @relation("OnboardingAssigner")
+  completedChecklistItems ChecklistItem[] @relation("ChecklistCompleter")
+  assignedLeads    Lead[]            @relation("LeadAssignee")
+  createdLeads     Lead[]            @relation("LeadCreator")
+  leadActivities   LeadActivity[]    @relation("LeadActivityActor")
+  kbTemplates      Template[]        @relation("KbTemplateCreator")
+  authoredPages    Page[]            @relation("PageAuthor")
+  updatedPages     Page[]            @relation("PageUpdater")
+  reviewedPages    Page[]            @relation("PageReviewer")
+  pageVersions     PageVersion[]     @relation("PageVersionAuthor")
+  pageComments     Comment[]         @relation("CommentAuthor")
+  notifications           Notification[]           @relation("NotificationRecipient")
+  notificationPreferences NotificationPreference[] @relation("MemberNotificationPreferences")
+  pushSubscriptions       PushSubscription[]       @relation("MemberPushSubscriptions")
+  googleCalendarConn      GoogleCalendarConnection[] @relation("MemberGoogleCalendar")
+  feedbackItems           Feedback[]               @relation("MemberFeedback")
+
+  @@unique([workspaceId, userId])
+  @@index([workspaceId])
+  @@index([userId])
+  @@index([roleId])
+  @@index([deletedAt])
+  @@map("members")
+}
+
+model Team {
+  id           String    @id @default(uuid()) @db.Uuid
+  workspaceId  String    @map("workspace_id") @db.Uuid
+  name         String    @db.VarChar(80)
+  description  String?   @db.VarChar(300)
+  parentTeamId String?   @map("parent_team_id") @db.Uuid
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+  deletedAt    DateTime? @map("deleted_at")
+
+  workspace  Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  parentTeam Team?        @relation("TeamHierarchy", fields: [parentTeamId], references: [id], onDelete: SetNull)
+  subTeams   Team[]       @relation("TeamHierarchy")
+  members    TeamMember[]
+  channels   Channel[]
+  pages      Page[]
+
+  @@index([workspaceId])
+  @@index([parentTeamId])
+  @@index([deletedAt])
+  @@map("teams")
+}
+
+model TeamMember {
+  id          String   @id @default(uuid()) @db.Uuid
+  workspaceId String   @map("workspace_id") @db.Uuid
+  teamId      String   @map("team_id") @db.Uuid
+  memberId    String   @map("member_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  team      Team      @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  member    Member    @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, memberId])
+  @@index([workspaceId])
+  @@index([teamId])
+  @@index([memberId])
+  @@map("team_members")
+}
+
+model WorkspaceInvite {
+  id          String   @id @default(uuid()) @db.Uuid
+  workspaceId String   @map("workspace_id") @db.Uuid
+  email       String   @db.VarChar(255)
+  roleId      String   @map("role_id") @db.Uuid
+  invitedById String   @map("invited_by_id") @db.Uuid
+  status      String   @default("pending") @db.VarChar(24)
+  expiresAt   DateTime @map("expires_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  role      Role      @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  invitedBy Member    @relation(fields: [invitedById], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@index([email])
+  @@index([status])
+  @@index([workspaceId, email])
+  @@map("workspace_invites")
+}
+
+model Channel {
+  id          String    @id @default(uuid()) @db.Uuid
+  workspaceId String    @map("workspace_id") @db.Uuid
+  teamId      String?   @map("team_id") @db.Uuid
+  name        String    @db.VarChar(80)
+  slug        String    @db.VarChar(96)
+  topic       String?   @db.VarChar(240)
+  type        String    @default("public") @db.VarChar(24)
+  dmKey       String?   @map("dm_key") @db.VarChar(255)
+  createdById String?   @map("created_by_id") @db.Uuid
+  isArchived  Boolean   @default(false) @map("is_archived")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  workspace Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  team      Team?           @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  createdBy Member?         @relation("ChannelCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  members   ChannelMember[]
+  messages  Message[]
+
+  @@index([workspaceId])
+  @@index([teamId])
+  @@index([workspaceId, type])
+  @@index([workspaceId, slug])
+  @@index([workspaceId, dmKey])
+  @@index([deletedAt])
+  @@map("channels")
+}
+
+model ChannelMember {
+  id          String   @id @default(uuid()) @db.Uuid
+  workspaceId String   @map("workspace_id") @db.Uuid
+  channelId   String   @map("channel_id") @db.Uuid
+  memberId    String   @map("member_id") @db.Uuid
+  lastReadAt  DateTime @default(now()) @map("last_read_at")
+  joinedAt    DateTime @default(now()) @map("joined_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  channel   Channel   @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  member    Member    @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@unique([channelId, memberId])
+  @@index([workspaceId])
+  @@index([channelId])
+  @@index([memberId])
+  @@map("channel_members")
+}
+
+model Message {
+  id             String    @id @default(uuid()) @db.Uuid
+  workspaceId    String    @map("workspace_id") @db.Uuid
+  channelId      String    @map("channel_id") @db.Uuid
+  authorId       String    @map("author_id") @db.Uuid
+  threadParentId String?   @map("thread_parent_id") @db.Uuid
+  content        String    @db.Text
+  attachments    Json      @default("[]")
+  mentions       Json      @default("[]")
+  isPinned       Boolean   @default(false) @map("is_pinned")
+  pinnedById     String?   @map("pinned_by_id") @db.Uuid
+  pinnedAt       DateTime? @map("pinned_at")
+  editedAt       DateTime? @map("edited_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
+
+  workspace    Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  channel      Channel           @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  author       Member            @relation("MessageAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  pinnedBy     Member?           @relation("MessagePinner", fields: [pinnedById], references: [id], onDelete: SetNull)
+  threadParent Message?          @relation("MessageThread", fields: [threadParentId], references: [id], onDelete: Cascade)
+  replies      Message[]         @relation("MessageThread")
+  reactions    MessageReaction[]
+
+  @@index([workspaceId])
+  @@index([channelId, createdAt])
+  @@index([threadParentId, createdAt])
+  @@index([authorId])
+  @@index([channelId, isPinned])
+  @@index([deletedAt])
+  @@map("messages")
+}
+
+model MessageReaction {
+  id          String   @id @default(uuid()) @db.Uuid
+  workspaceId String   @map("workspace_id") @db.Uuid
+  messageId   String   @map("message_id") @db.Uuid
+  memberId    String   @map("member_id") @db.Uuid
+  emoji       String   @db.VarChar(32)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  message   Message   @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  member    Member    @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@unique([messageId, memberId, emoji])
+  @@index([workspaceId])
+  @@index([messageId])
+  @@index([memberId])
+  @@map("message_reactions")
+}
+
+model LeaveType {
+  id                String    @id @default(uuid()) @db.Uuid
+  workspaceId       String    @map("workspace_id") @db.Uuid
+  name              String    @db.VarChar(80)
+  code              String    @db.VarChar(24)
+  defaultAllocation Float     @map("default_allocation")
+  isPaid            Boolean   @default(true) @map("is_paid")
+  requiresApproval  Boolean   @default(true) @map("requires_approval")
+  color             String    @default("#3b82f6") @db.VarChar(16)
+  isActive          Boolean   @default(true) @map("is_active")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+  deletedAt         DateTime? @map("deleted_at")
+
+  workspace Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  balances  LeaveBalance[]
+  requests  LeaveRequest[]
+
+  @@index([workspaceId])
+  @@index([workspaceId, code])
+  @@index([deletedAt])
+  @@map("leave_types")
+}
+
+model LeaveBalance {
+  id          String   @id @default(uuid()) @db.Uuid
+  workspaceId String   @map("workspace_id") @db.Uuid
+  memberId    String   @map("member_id") @db.Uuid
+  leaveTypeId String   @map("leave_type_id") @db.Uuid
+  year        Int
+  allocated   Float
+  used        Float    @default(0)
+  pending     Float    @default(0)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  member    Member    @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  leaveType LeaveType @relation(fields: [leaveTypeId], references: [id], onDelete: Cascade)
+
+  @@unique([memberId, leaveTypeId, year])
+  @@index([workspaceId])
+  @@index([memberId, year])
+  @@map("leave_balances")
+}
+
+model LeaveRequest {
+  id            String    @id @default(uuid()) @db.Uuid
+  workspaceId   String    @map("workspace_id") @db.Uuid
+  memberId      String    @map("member_id") @db.Uuid
+  leaveTypeId   String    @map("leave_type_id") @db.Uuid
+  startDate     String    @map("start_date") @db.VarChar(10)
+  endDate       String    @map("end_date") @db.VarChar(10)
+  days          Float
+  isHalfDay     Boolean   @default(false) @map("is_half_day")
+  reason        String    @db.Text
+  status        String    @default("pending") @db.VarChar(24)
+  approverId    String?   @map("approver_id") @db.Uuid
+  reviewComment String?   @map("review_comment") @db.VarChar(500)
+  reviewedAt    DateTime? @map("reviewed_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+  deletedAt     DateTime? @map("deleted_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  member    Member    @relation("LeaveRequester", fields: [memberId], references: [id], onDelete: Cascade)
+  leaveType LeaveType @relation(fields: [leaveTypeId], references: [id], onDelete: Cascade)
+  approver  Member?   @relation("LeaveApprover", fields: [approverId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId])
+  @@index([memberId, status])
+  @@index([workspaceId, status])
+  @@index([deletedAt])
+  @@map("leave_requests")
+}
+
+model Holiday {
+  id          String    @id @default(uuid()) @db.Uuid
+  workspaceId String    @map("workspace_id") @db.Uuid
+  name        String    @db.VarChar(120)
+  date        String    @db.VarChar(10)
+  isRegional  Boolean   @default(false) @map("is_regional")
+  region      String?   @db.VarChar(80)
+  description String?   @db.VarChar(300)
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, date])
+  @@index([deletedAt])
+  @@map("holidays")
+}
+
+model Attendance {
+  id           String    @id @default(uuid()) @db.Uuid
+  workspaceId  String    @map("workspace_id") @db.Uuid
+  memberId     String    @map("member_id") @db.Uuid
+  date         String    @db.VarChar(10)
+  clockIn      DateTime  @default(now()) @map("clock_in")
+  clockOut     DateTime? @map("clock_out")
+  totalMinutes Int       @default(0) @map("total_minutes")
+  status       String    @default("present") @db.VarChar(24)
+  notes        String?   @db.VarChar(500)
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  member    Member    @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, memberId, date])
+  @@index([workspaceId, date])
+  @@index([memberId, date])
+  @@map("attendances")
+}
+
+model Payroll {
+  id            String    @id @default(uuid()) @db.Uuid
+  workspaceId   String    @map("workspace_id") @db.Uuid
+  memberId      String    @unique @map("member_id") @db.Uuid
+  baseSalary    Float     @map("base_salary")
+  currency      String    @default("USD") @db.VarChar(8)
+  payFrequency  String    @default("monthly") @map("pay_frequency") @db.VarChar(24)
+  allowances    Json      @default("[]")
+  deductions    Json      @default("[]")
+  netPay        Float     @map("net_pay")
+  bankLast4     String?   @map("bank_last4") @db.VarChar(8)
+  effectiveDate String    @map("effective_date") @db.VarChar(10)
+  notes         String?   @db.VarChar(500)
+  updatedById   String?   @map("updated_by_id") @db.Uuid
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+  deletedAt     DateTime? @map("deleted_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  member    Member    @relation("PayrollRecipient", fields: [memberId], references: [id], onDelete: Cascade)
+  updatedBy Member?   @relation("PayrollUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@unique([workspaceId, memberId])
+  @@index([workspaceId])
+  @@index([deletedAt])
+  @@map("payrolls")
+}
+
+model ReviewCycle {
+  id          String    @id @default(uuid()) @db.Uuid
+  workspaceId String    @map("workspace_id") @db.Uuid
+  name        String    @db.VarChar(120)
+  description String?   @db.VarChar(500)
+  startDate   String    @map("start_date") @db.VarChar(10)
+  endDate     String    @map("end_date") @db.VarChar(10)
+  status      String    @default("draft") @db.VarChar(24)
+  createdById String?   @map("created_by_id") @db.Uuid
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  createdBy Member?   @relation("ReviewCycleCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  reviews   Review[]
+
+  @@index([workspaceId, status])
+  @@index([deletedAt])
+  @@map("review_cycles")
+}
+
+model Review {
+  id           String    @id @default(uuid()) @db.Uuid
+  workspaceId  String    @map("workspace_id") @db.Uuid
+  cycleId      String    @map("cycle_id") @db.Uuid
+  revieweeId   String    @map("reviewee_id") @db.Uuid
+  reviewerId   String    @map("reviewer_id") @db.Uuid
+  reviewType   String    @map("review_type") @db.VarChar(24)
+  status       String    @default("pending") @db.VarChar(24)
+  rating       Int?
+  strengths    String?   @db.Text
+  improvements String?   @db.Text
+  summary      String?   @db.Text
+  isAnonymous  Boolean   @default(false) @map("is_anonymous")
+  submittedAt  DateTime? @map("submitted_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+  deletedAt    DateTime? @map("deleted_at")
+
+  workspace Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  cycle     ReviewCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+  reviewee  Member      @relation("Reviewee", fields: [revieweeId], references: [id], onDelete: Cascade)
+  reviewer  Member      @relation("Reviewer", fields: [reviewerId], references: [id], onDelete: Cascade)
+
+  @@unique([cycleId, revieweeId, reviewerId, reviewType])
+  @@index([workspaceId])
+  @@index([cycleId, revieweeId])
+  @@index([reviewerId, status])
+  @@index([deletedAt])
+  @@map("reviews")
+}
+
+model OnboardingChecklist {
+  id           String    @id @default(uuid()) @db.Uuid
+  workspaceId  String    @map("workspace_id") @db.Uuid
+  title        String    @db.VarChar(120)
+  description  String?   @db.VarChar(500)
+  isTemplate   Boolean   @default(false) @map("is_template")
+  memberId     String?   @map("member_id") @db.Uuid
+  status       String    @default("not_started") @db.VarChar(24)
+  assignedById String?   @map("assigned_by_id") @db.Uuid
+  startDate    String?   @map("start_date") @db.VarChar(10)
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+  deletedAt    DateTime? @map("deleted_at")
+
+  workspace  Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  member     Member?         @relation("OnboardingAssignee", fields: [memberId], references: [id], onDelete: Cascade)
+  assignedBy Member?         @relation("OnboardingAssigner", fields: [assignedById], references: [id], onDelete: SetNull)
+  items      ChecklistItem[]
+
+  @@index([workspaceId, isTemplate])
+  @@index([memberId])
+  @@index([deletedAt])
+  @@map("onboarding_checklists")
+}
+
+model ChecklistItem {
+  id            String    @id @default(uuid()) @db.Uuid
+  workspaceId   String    @map("workspace_id") @db.Uuid
+  checklistId   String    @map("checklist_id") @db.Uuid
+  title         String    @db.VarChar(140)
+  description   String?   @db.VarChar(500)
+  category      String?   @db.VarChar(60)
+  sortOrder     Int       @default(0) @map("sort_order")
+  dueDaysOffset Int       @default(0) @map("due_days_offset")
+  isCompleted   Boolean   @default(false) @map("is_completed")
+  completedAt   DateTime? @map("completed_at")
+  completedById String?   @map("completed_by_id") @db.Uuid
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  workspace   Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  checklist   OnboardingChecklist @relation(fields: [checklistId], references: [id], onDelete: Cascade)
+  completedBy Member?             @relation("ChecklistCompleter", fields: [completedById], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId])
+  @@index([checklistId, sortOrder])
+  @@map("checklist_items")
+}
+
+model PipelineStage {
+  id          String    @id @default(uuid()) @db.Uuid
+  workspaceId String    @map("workspace_id") @db.Uuid
+  name        String    @db.VarChar(60)
+  slug        String    @db.VarChar(60)
+  color       String    @default("indigo") @db.VarChar(24)
+  position    Int       @default(0)
+  isDefault   Boolean   @default(false) @map("is_default")
+  isWon       Boolean   @default(false) @map("is_won")
+  isLost      Boolean   @default(false) @map("is_lost")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  leads     Lead[]
+
+  @@index([workspaceId, position])
+  @@index([deletedAt])
+  @@map("pipeline_stages")
+}
+
+model CustomField {
+  id          String    @id @default(uuid()) @db.Uuid
+  workspaceId String    @map("workspace_id") @db.Uuid
+  name        String    @db.VarChar(60)
+  key         String    @db.VarChar(60)
+  fieldType   String    @default("text") @map("field_type") @db.VarChar(24)
+  options     Json      @default("[]")
+  isRequired  Boolean   @default(false) @map("is_required")
+  position    Int       @default(0)
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, position])
+  @@index([deletedAt])
+  @@map("custom_fields")
+}
+
+model LeadScoringRule {
+  id          String    @id @default(uuid()) @db.Uuid
+  workspaceId String    @map("workspace_id") @db.Uuid
+  name        String    @db.VarChar(80)
+  field       String    @db.VarChar(60)
+  operator    String    @db.VarChar(24)
+  value       String?   @db.VarChar(200)
+  points      Int
+  isActive    Boolean   @default(true) @map("is_active")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, isActive])
+  @@index([deletedAt])
+  @@map("lead_scoring_rules")
+}
+
+model Lead {
+  id                  String    @id @default(uuid()) @db.Uuid
+  workspaceId         String    @map("workspace_id") @db.Uuid
+  name                String    @db.VarChar(120)
+  email               String?   @db.VarChar(255)
+  phone               String?   @db.VarChar(40)
+  company             String?   @db.VarChar(120)
+  title               String?   @db.VarChar(120)
+  source              String    @default("manual") @db.VarChar(40)
+  estimatedValue      Float     @default(0) @map("estimated_value")
+  currency            String    @default("USD") @db.VarChar(8)
+  stageId             String    @map("stage_id") @db.Uuid
+  position            Int       @default(0)
+  assigneeId          String?   @map("assignee_id") @db.Uuid
+  score               Int       @default(0)
+  manualScoreOverride Int?      @map("manual_score_override")
+  customFields        Json      @default("{}") @map("custom_fields")
+  notes               String?   @db.Text
+  stageEnteredAt      DateTime  @default(now()) @map("stage_entered_at")
+  wonAt               DateTime? @map("won_at")
+  lostAt              DateTime? @map("lost_at")
+  lostReason          String?   @map("lost_reason") @db.VarChar(240)
+  createdById         String?   @map("created_by_id") @db.Uuid
+  createdAt           DateTime  @default(now()) @map("created_at")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
+  deletedAt           DateTime? @map("deleted_at")
+
+  workspace  Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  stage      PipelineStage  @relation(fields: [stageId], references: [id], onDelete: Restrict)
+  assignee   Member?        @relation("LeadAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  createdBy  Member?        @relation("LeadCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  activities LeadActivity[]
+
+  @@index([workspaceId, stageId, position])
+  @@index([workspaceId, assigneeId])
+  @@index([workspaceId, score])
+  @@index([deletedAt])
+  @@map("leads")
+}
+
+model LeadActivity {
+  id          String   @id @default(uuid()) @db.Uuid
+  workspaceId String   @map("workspace_id") @db.Uuid
+  leadId      String   @map("lead_id") @db.Uuid
+  actorId     String?  @map("actor_id") @db.Uuid
+  type        String   @db.VarChar(32)
+  content     String   @db.Text
+  metadata    Json     @default("{}")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  lead      Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  actor     Member?   @relation("LeadActivityActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, leadId, createdAt])
+  @@map("lead_activities")
+}
+
+model Template {
+  id              String    @id @default(uuid()) @db.Uuid
+  workspaceId     String    @map("workspace_id") @db.Uuid
+  name            String    @db.VarChar(100)
+  description     String?   @db.VarChar(300)
+  category        String    @default("General") @db.VarChar(50)
+  contentHtml     String    @map("content_html") @db.Text
+  contentMarkdown String    @default("") @map("content_markdown") @db.Text
+  isSystem        Boolean   @default(false) @map("is_system")
+  createdById     String?   @map("created_by_id") @db.Uuid
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+  deletedAt       DateTime? @map("deleted_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  createdBy Member?   @relation("KbTemplateCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, category])
+  @@index([deletedAt])
+  @@map("kb_templates")
+}
+
+model Page {
+  id                    String    @id @default(uuid()) @db.Uuid
+  workspaceId           String    @map("workspace_id") @db.Uuid
+  parentId              String?   @map("parent_id") @db.Uuid
+  teamId                String?   @map("team_id") @db.Uuid
+  title                 String    @db.VarChar(160)
+  slug                  String    @db.VarChar(180)
+  icon                  String?   @db.VarChar(32)
+  contentHtml           String    @default("") @map("content_html") @db.Text
+  contentMarkdown       String    @default("") @map("content_markdown") @db.Text
+  status                String    @default("draft") @db.VarChar(24)
+  versionCount          Int       @default(1) @map("version_count")
+  isPinnedAnnouncement  Boolean   @default(false) @map("is_pinned_announcement")
+  announcementExpiresAt DateTime? @map("announcement_expires_at")
+  authorId              String?   @map("author_id") @db.Uuid
+  updatedById           String?   @map("updated_by_id") @db.Uuid
+  reviewerId            String?   @map("reviewer_id") @db.Uuid
+  publishedAt           DateTime? @map("published_at")
+  createdAt             DateTime  @default(now()) @map("created_at")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
+  deletedAt             DateTime? @map("deleted_at")
+
+  workspace Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  parent    Page?         @relation("PageHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children  Page[]        @relation("PageHierarchy")
+  team      Team?         @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  author    Member?       @relation("PageAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  updatedBy Member?       @relation("PageUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
+  reviewer  Member?       @relation("PageReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+  versions  PageVersion[]
+  comments  Comment[]
+
+  @@index([workspaceId, parentId])
+  @@index([workspaceId, teamId, status])
+  @@index([workspaceId, isPinnedAnnouncement])
+  @@index([deletedAt])
+  @@map("pages")
+}
+
+model PageVersion {
+  id              String   @id @default(uuid()) @db.Uuid
+  workspaceId     String   @map("workspace_id") @db.Uuid
+  pageId          String   @map("page_id") @db.Uuid
+  versionNumber   Int      @map("version_number")
+  title           String   @db.VarChar(160)
+  contentHtml     String   @map("content_html") @db.Text
+  contentMarkdown String   @default("") @map("content_markdown") @db.Text
+  changeSummary   String?  @map("change_summary") @db.VarChar(240)
+  createdById     String?  @map("created_by_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  page      Page      @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  createdBy Member?   @relation("PageVersionAuthor", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@unique([pageId, versionNumber])
+  @@index([workspaceId, pageId])
+  @@map("page_versions")
+}
+
+model Comment {
+  id              String    @id @default(uuid()) @db.Uuid
+  workspaceId     String    @map("workspace_id") @db.Uuid
+  pageId          String    @map("page_id") @db.Uuid
+  authorId        String    @map("author_id") @db.Uuid
+  parentCommentId String?   @map("parent_comment_id") @db.Uuid
+  content         String    @db.Text
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+  deletedAt       DateTime? @map("deleted_at")
+
+  workspace     Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  page          Page      @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  author        Member    @relation("CommentAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  parentComment Comment?  @relation("CommentThread", fields: [parentCommentId], references: [id], onDelete: Cascade)
+  replies       Comment[] @relation("CommentThread")
+
+  @@index([workspaceId, pageId, createdAt])
+  @@index([deletedAt])
+  @@map("page_comments")
+}
+
+model Notification {
+  id          String    @id @default(uuid()) @db.Uuid
+  workspaceId String    @map("workspace_id") @db.Uuid
+  memberId    String    @map("member_id") @db.Uuid
+  type        String    @db.VarChar(48)
+  title       String    @db.VarChar(180)
+  body        String    @db.Text
+  href        String?   @db.VarChar(255)
+  payload     Json      @default("{}")
+  readAt      DateTime? @map("read_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  member    Member    @relation("NotificationRecipient", fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, memberId, createdAt])
+  @@index([workspaceId, memberId, readAt])
+  @@map("notifications")
+}
+
+model NotificationPreference {
+  id           String   @id @default(uuid()) @db.Uuid
+  workspaceId  String   @map("workspace_id") @db.Uuid
+  memberId     String   @map("member_id") @db.Uuid
+  eventType    String   @map("event_type") @db.VarChar(48)
+  inAppEnabled Boolean  @default(true) @map("in_app_enabled")
+  emailEnabled Boolean  @default(true) @map("email_enabled")
+  pushEnabled  Boolean  @default(true) @map("push_enabled")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  member    Member    @relation("MemberNotificationPreferences", fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, memberId, eventType])
+  @@index([workspaceId, memberId])
+  @@map("notification_preferences")
+}
+
+model PushSubscription {
+  id          String   @id @default(uuid()) @db.Uuid
+  workspaceId String   @map("workspace_id") @db.Uuid
+  memberId    String   @map("member_id") @db.Uuid
+  endpoint    String   @db.Text
+  p256dh      String   @db.VarChar(255)
+  auth        String   @db.VarChar(255)
+  userAgent   String?  @map("user_agent") @db.VarChar(255)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  member    Member    @relation("MemberPushSubscriptions", fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, memberId])
+  @@map("push_subscriptions")
+}
+
+model GoogleCalendarConnection {
+  id              String    @id @default(uuid()) @db.Uuid
+  workspaceId     String    @map("workspace_id") @db.Uuid
+  memberId        String    @map("member_id") @db.Uuid
+  googleEmail     String?   @map("google_email") @db.VarChar(255)
+  accessToken     String    @map("access_token") @db.Text
+  refreshToken    String?   @map("refresh_token") @db.Text
+  tokenExpiresAt  DateTime  @map("token_expires_at")
+  calendarId      String    @default("primary") @map("calendar_id") @db.VarChar(120)
+  syncLeaves      Boolean   @default(true) @map("sync_leaves")
+  syncHolidays    Boolean   @default(true) @map("sync_holidays")
+  lastSyncedAt    DateTime? @map("last_synced_at")
+  lastSyncError   String?   @map("last_sync_error") @db.VarChar(300)
+  lastSyncedCount Int       @default(0) @map("last_synced_count")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  member    Member    @relation("MemberGoogleCalendar", fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, memberId])
+  @@index([workspaceId])
+  @@map("google_calendar_connections")
+}
+
+model Plan {
+  id                String   @id @default(uuid()) @db.Uuid
+  slug              String   @unique @db.VarChar(24)
+  name              String   @db.VarChar(60)
+  description       String   @db.VarChar(300)
+  monthlyPriceCents Int      @default(0) @map("monthly_price_cents")
+  stripePriceId     String?  @map("stripe_price_id") @db.VarChar(120)
+  maxMembers        Int?     @map("max_members")
+  maxChannels       Int?     @map("max_channels")
+  maxLeads          Int?     @map("max_leads")
+  maxPages          Int?     @map("max_pages")
+  features          Json     @default("[]")
+  isActive          Boolean  @default(true) @map("is_active")
+  sortOrder         Int      @default(0) @map("sort_order")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  subscriptions Subscription[]
+
+  @@index([isActive, sortOrder])
+  @@map("plans")
+}
+
+model Subscription {
+  id                   String    @id @default(uuid()) @db.Uuid
+  workspaceId          String    @unique @map("workspace_id") @db.Uuid
+  planId               String    @map("plan_id") @db.Uuid
+  planSlug             String    @default("free") @map("plan_slug") @db.VarChar(24)
+  stripeCustomerId     String?   @map("stripe_customer_id") @db.VarChar(120)
+  stripeSubscriptionId String?   @map("stripe_subscription_id") @db.VarChar(120)
+  status               String    @default("active") @db.VarChar(32)
+  currentPeriodStart   DateTime? @map("current_period_start")
+  currentPeriodEnd     DateTime? @map("current_period_end")
+  cancelAtPeriodEnd    Boolean   @default(false) @map("cancel_at_period_end")
+  latestInvoiceUrl     String?   @map("latest_invoice_url") @db.VarChar(500)
+  invoices             Json      @default("[]")
+  createdAt            DateTime  @default(now()) @map("created_at")
+  updatedAt            DateTime  @updatedAt @map("updated_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  plan      Plan      @relation(fields: [planId], references: [id], onDelete: Restrict)
+
+  @@index([stripeCustomerId])
+  @@index([stripeSubscriptionId])
+  @@map("subscriptions")
+}
+
+model Feedback {
+  id          String   @id @default(uuid()) @db.Uuid
+  workspaceId String   @map("workspace_id") @db.Uuid
+  memberId    String   @map("member_id") @db.Uuid
+  category    String   @default("general") @db.VarChar(24)
+  rating      Int?
+  message     String   @db.VarChar(2000)
+  pagePath    String?  @map("page_path") @db.VarChar(240)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  member    Member    @relation("MemberFeedback", fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, createdAt])
+  @@index([memberId])
+  @@map("feedback")
+}

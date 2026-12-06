@@ -1,0 +1,81 @@
+# Friday project configuration. Tracked in git; never put secrets here.
+# Reference: docs/BUILD_PLAN.md, Appendix 6.
+project:
+  id: proj_4q3njymp7xxx53s2gddpkcqn52
+  name: "Crazy"
+
+daemon:
+  port: 0            # 0 = pick a free port each start
+  log_level: info
+
+# Named scopes you can reuse when creating tasks (project-relative globs).
+scopes: {}
+
+# A disposable checkout (a container, a throwaway machine): command classes a human would review
+# (unknown commands, installs, file deletion, network reads) run on their own, so an unattended agent
+# never stalls on an approval nobody answers. Pushing and publishing still need a human. A loosening:
+# it applies after "friday policy trust".
+# sandbox: true
+
+# Commands `friday verify <task>` runs in the checkout the task worked in. Example:
+#   checks:
+#     - name: tests
+#       command: node
+#       args: ["--test"]
+#       task_kinds: [implementation]          # optional: only for these task kinds
+#       targeted_args: ["--test", "{files}"]  # optional: the related tests run first
+verification:
+  auto_on_completion: false
+  checks: []
+
+# Operations Friday runs for agents with secrets the agents never see. Store a secret with
+# "friday secrets set <name>"; each operation waits for "friday policy trust" on every clone.
+#   operations:
+#     stripe-test:
+#       command: node
+#       args: ["--test", "test/stripe.integration.test.mjs"]
+#       credentials: { STRIPE_SECRET_KEY: stripe-test }
+
+# Dependencies in a fresh task worktree. Without settings, Friday runs the install the lockfile
+# calls for (pnpm, npm, yarn or bun; frozen, offline first, lifecycle scripts ignored) before the
+# agent starts. Your own command, and lifecycle scripts, wait for "friday policy trust" on every clone.
+#   worktrees:
+#     setup:
+#       command: pnpm                       # optional: your own install command
+#       args: ["install", "--frozen-lockfile"]
+#       allow_scripts: false                # true: lifecycle scripts may run (loosening)
+#       timeout_s: 600
+#       on_failure: warn                    # warn: the agent starts and is told; fail: a human decides
+#       cache:                              # a lockfile install is paid once per lockfile, then cloned
+#         enabled: true
+#         max_mb: 4096
+#
+# A copy of the project is made from version control, so a settings file such as .env is not in it.
+# List the files every copy should get; "to" gives it another name there. Programs an agent runs can
+# read them, so the list waits for "friday policy trust" on every clone.
+#   worktrees:
+#     files:
+#       - from: .env
+#       - from: .env.agents.local             # a file with no real key in it,
+#         to: .env                            # given to the copies as .env
+
+# What "friday init" does once for a new project: build the code graph right away, so the Studio
+# and every agent start from a ready one (it then follows your changes). false: built on first use.
+setup:
+  graph: true
+
+# The Master Brain turns goals into plans ("friday goal create"). It calls a model only when the
+# project allows remote calls here AND you allowed it on your machine ("friday brain allow-remote");
+# store the key with "friday secrets set anthropic".
+master_brain:
+  provider: anthropic   # anthropic | claude-code | codex | antigravity | openai | gemini | deepseek | openrouter | local | fake | none (none: you write the plans)
+                        # claude-code: the installed Claude Code plans, signed in as on this machine (a subscription works)
+  model: auto           # claude-opus-5-5; for provider local, the model's name on your server (qwen2.5:7b)
+  auto_approve: false   # a human approves each plan version with "friday plan approve"
+
+providers:
+  anthropic:
+    allow_remote: false   # model calls leave this machine only when you set this to true
+    daily_budget_usd: 5
+  # local:                # provider local: an OpenAI-compatible server on this machine; no key, nothing leaves it
+  #   base_url: http://127.0.0.1:11434/v1   # Ollama; LM Studio serves at http://127.0.0.1:1234/v1

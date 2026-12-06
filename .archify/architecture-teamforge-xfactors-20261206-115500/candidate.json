@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "TeamForge Multi-Tenant Control Plane & Isolation Flow",
+    "locale": "en",
+    "output": ".archify/architecture-teamforge-xfactors-20261206-115500/teamforge-architecture.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "clerk_auth",
+      "type": "security",
+      "label": "Clerk Auth",
+      "sublabel": "JWT Session",
+      "tag": "RS256 Verify",
+      "pos": [40, 56],
+      "size": [156, 66]
+    },
+    {
+      "id": "react_spa",
+      "type": "frontend",
+      "label": "React 19 SPA",
+      "sublabel": "Vite + Zustand + Bklit",
+      "tag": "X-Workspace-Id",
+      "pos": [40, 220],
+      "size": [156, 68]
+    },
+    {
+      "id": "api_gateway",
+      "type": "security",
+      "label": "Tenant Guard",
+      "sublabel": "JWT + workspace_id",
+      "tag": "Middleware",
+      "pos": [300, 220],
+      "size": [166, 68]
+    },
+    {
+      "id": "rbac_matrix",
+      "type": "security",
+      "label": "RBAC Matrix",
+      "sublabel": "26+ Permission Keys",
+      "tag": "Team Hierarchy",
+      "pos": [572, 220],
+      "size": [166, 68]
+    },
+    {
+      "id": "redis_bus",
+      "type": "messagebus",
+      "label": "Redis 7 Engine",
+      "sublabel": "Pub/Sub + 5m Cache",
+      "tag": "< 50ms Fanout",
+      "pos": [848, 56],
+      "size": [174, 66]
+    },
+    {
+      "id": "unified_modules",
+      "type": "backend",
+      "label": "5 Unified Suites",
+      "sublabel": "Chat · HR · CRM · Wiki · BI",
+      "tag": "Express 5",
+      "pos": [848, 220],
+      "size": [174, 68]
+    },
+    {
+      "id": "postgres_db",
+      "type": "database",
+      "label": "PostgreSQL + Prisma",
+      "sublabel": "workspace_id Scoped",
+      "tag": "34 Models",
+      "pos": [848, 390],
+      "size": [174, 68]
+    },
+    {
+      "id": "ext_integrations",
+      "type": "cloud",
+      "label": "Billing & Storage",
+      "sublabel": "Stripe + S3 + Push",
+      "tag": "Flat Pricing",
+      "pos": [1098, 220],
+      "size": [158, 68]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "security-group",
+      "label": "Tenant & Permission Enforcement",
+      "wraps": ["api_gateway", "rbac_matrix"]
+    },
+    {
+      "kind": "region",
+      "label": "TeamForge Multi-Tenant Backend Control Plane",
+      "wraps": ["api_gateway", "rbac_matrix", "redis_bus", "unified_modules", "postgres_db", "ext_integrations"]
+    }
+  ],
+  "connections": [
+    {
+      "id": "spa_login",
+      "from": "react_spa",
+      "to": "clerk_auth",
+      "label": "session",
+      "variant": "security",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "spa_to_guard",
+      "from": "react_spa",
+      "to": "api_gateway",
+      "label": "HTTPS / WS",
+      "variant": "emphasis"
+    },
+    {
+      "id": "clerk_to_guard",
+      "from": "clerk_auth",
+      "to": "api_gateway",
+      "label": "verify JWT",
+      "variant": "security",
+      "fromSide": "right",
+      "toSide": "top"
+    },
+    {
+      "id": "guard_to_rbac",
+      "from": "api_gateway",
+      "to": "rbac_matrix",
+      "label": "tenant ctx",
+      "variant": "security"
+    },
+    {
+      "id": "rbac_to_suites",
+      "from": "rbac_matrix",
+      "to": "unified_modules",
+      "label": "authorized",
+      "variant": "emphasis"
+    },
+    {
+      "id": "suites_to_redis",
+      "from": "unified_modules",
+      "to": "redis_bus",
+      "label": "pub/sub",
+      "variant": "dashed",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "suites_to_db",
+      "from": "unified_modules",
+      "to": "postgres_db",
+      "label": "scoped SQL",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "suites_to_ext",
+      "from": "unified_modules",
+      "to": "ext_integrations",
+      "label": "billing",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "violet",
+      "title": "X-Factor Isolation",
+      "items": [
+        "Every request passes Clerk JWT auth and X-Workspace-Id membership verification",
+        "Prisma middleware automatically injects WHERE workspace_id = tenantId across 34 models"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Unified 5-in-1 Runtime",
+      "items": [
+        "Chat, HR, CRM Kanban, Knowledge Base, and Executive Telemetry share one member graph",
+        "26+ RBAC permissions enforce team-level and workspace-level access gates"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Realtime & Flat Economics",
+      "items": [
+        "Socket.io + Redis adapter delivers sub-50ms channel fanout and 5m dashboard caching",
+        "Stripe per-workspace tiers replace 5 fragmented per-seat SaaS subscriptions"
+      ]
+    }
+  ]
+}

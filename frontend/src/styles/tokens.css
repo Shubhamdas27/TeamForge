@@ -1,0 +1,110 @@
+/* Design tokens from Design.md — Chatwoot Modern Support (bright white base) */
+
+:root {
+  /* Core Chatwoot Modern Support palette */
+  --primary: #1875EE;
+  --primary-contrast: #FFFFFF;
+  --secondary: #1C2024;
+  --neutral: #FFFFFF;
+  --neutral-50: #F8FAFC;
+  --neutral-100: #F3F4F6;
+  --neutral-200: #E5E7EB;
+  --neutral-700: #374151;
+  --surface: #FFFFFF;
+  --surface-muted: #F9FAFB;
+  --on-surface: #1C2024;
+  --on-surface-muted: #6B7280;
+  --outline: #E5E7EB;
+  --shadow: #D9DBE0;
+  --success: #10B981;
+  --error: #EF4444;
+
+  /* Semantic workspace tokens (defaulting bright light) */
+  --border: #E5E7EB;
+  --accent: #1875EE;
+  --accent-hover: #1463CC;
+  --accent-foreground: #FFFFFF;
+  --bg-primary: #FFFFFF;
+  --bg-secondary: #F8FAFC;
+  --bg-tertiary: #F3F4F6;
+  --bg-elevated: #FFFFFF;
+  --text-primary: #1C2024;
+  --text-secondary: #6B7280;
+  --text-muted: #9CA3AF;
+  --danger: #EF4444;
+  --warning: #F59E0B;
+  --info: #1875EE;
+
+  /* Spacing rhythm */
+  --spacing-xs: 2px;
+  --spacing-sm: 10px;
+  --spacing-md: 18px;
+  --spacing-lg: 28px;
+  --spacing-xl: 56px;
+
+  /* Radius */
+  --radius-none: 0px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  /* Typography */
+  --font-heading: 'Haskoy', 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Headlines */
+  --text-headline-display: 64px;
+  --leading-headline-display: 65.28px;
+  --tracking-headline-display: -2.88px;
+  --text-headline-lg: 48px;
+  --leading-headline-lg: 58px;
+  --tracking-headline-lg: -1.33px;
+  --text-headline-md: 36px;
+  --leading-headline-md: 43px;
+  --tracking-headline-md: -1.12px;
+
+  /* UI / Body */
+  --text-body-xl: 20px;
+  --leading-body-xl: 30px;
+  --text-body-lg: 18px;
+  --leading-body-lg: 28px;
+  --text-body-md: 16px;
+  --leading-body-md: 24px;
+  --text-body-sm: 14px;
+  --leading-body-sm: 20px;
+  --text-label-lg: 16px;
+  --leading-label-lg: 24px;
+  --text-label-md: 14px;
+  --leading-label-md: 20px;
+  --text-label-sm: 12px;
+  --leading-label-sm: 16px;
+}
+
+/* Workspace-only dark mode (public/marketing/auth routes always enforce light) */
+.dark {
+  --neutral: #161822;
+  --neutral-50: #1E2130;
+  --neutral-100: #25293A;
+  --neutral-200: #2D3248;
+  --neutral-700: #CBD5E1;
+  --secondary: #F1F5F9;
+  --surface: #161822;
+  --surface-muted: #1E2130;
+  --on-surface: #F1F5F9;
+  --on-surface-muted: #94A3B8;
+  --outline: #2D3248;
+  --shadow: #090A0F;
+
+  --border: #2D3248;
+  --bg-primary: #0F1117;
+  --bg-secondary: #161822;
+  --bg-tertiary: #1E2130;
+  --bg-elevated: #25293A;
+  --text-primary: #F1F5F9;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
+  --accent-hover: #3B82F6;
+}

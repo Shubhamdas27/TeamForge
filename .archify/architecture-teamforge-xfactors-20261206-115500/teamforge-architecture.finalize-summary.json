@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "E:\\Projects\\Crazy\\.archify\\architecture-teamforge-xfactors-20261206-115500\\candidate.json",
+    "sha256": "b14abad610848dae8756381f052690c292b14bfa0ba51ff70988f602739ebbb5",
+    "bytes": 4776
+  },
+  "artifact": {
+    "path": "E:\\Projects\\Crazy\\.archify\\architecture-teamforge-xfactors-20261206-115500\\teamforge-architecture.html",
+    "sha256": "307c2bd692ffb5777e2c9c704223af87b0df2eab2b61b84cd55141caea72b486",
+    "bytes": 847579
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "E:\\Projects\\Crazy\\.archify\\architecture-teamforge-xfactors-20261206-115500\\teamforge-architecture.finalize.json",
+    "summaryReceipt": "E:\\Projects\\Crazy\\.archify\\architecture-teamforge-xfactors-20261206-115500\\teamforge-architecture.finalize-summary.json",
+    "browserCheckReceipt": "E:\\Projects\\Crazy\\.archify\\architecture-teamforge-xfactors-20261206-115500\\teamforge-architecture.browser-check.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.3.4",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.4",
+    "severity": "normal",
+    "summary": "Defaults Explainer to lightweight offer mode with opt-in proactive and opt-out on-demand, and links contributor card replies to archify.si.",
+    "checkedAt": "2026-12-06T06:22:34.672Z",
+    "source": "network",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.3.4. A newer release is available. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.4. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:5fe3dc8ea44ba520fb85bdd7ab7f0ceff6ee8c8957eef91d6540dc947d8c5f99"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 6355,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

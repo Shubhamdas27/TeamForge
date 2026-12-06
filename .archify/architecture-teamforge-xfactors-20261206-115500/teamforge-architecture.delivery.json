@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "b0f353d6-3e30-4ead-ac97-4991239f5f38",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "E:\\Projects\\Crazy\\.archify\\architecture-teamforge-xfactors-20261206-115500\\candidate.json",
+  "output": "E:\\Projects\\Crazy\\.archify\\architecture-teamforge-xfactors-20261206-115500\\teamforge-architecture.html",
+  "specification": {
+    "sha256": "b14abad610848dae8756381f052690c292b14bfa0ba51ff70988f602739ebbb5",
+    "bytes": 4776
+  },
+  "artifact": {
+    "sha256": "307c2bd692ffb5777e2c9c704223af87b0df2eab2b61b84cd55141caea72b486",
+    "bytes": 847579
+  }
+}

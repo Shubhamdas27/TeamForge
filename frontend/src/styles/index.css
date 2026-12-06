@@ -1,0 +1,510 @@
+@font-face {
+  font-family: 'Haskoy';
+  src: url('/fonts/Haskoy-variable.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@import 'tailwindcss';
+@import './tokens.css';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  /* Semantic workspace tokens */
+  --color-bg-primary: var(--bg-primary);
+  --color-bg-secondary: var(--bg-secondary);
+  --color-bg-tertiary: var(--bg-tertiary);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+
+  /* Chatwoot Modern Support tokens (Design.md) */
+  --color-primary: var(--primary);
+  --color-primary-contrast: var(--primary-contrast);
+  --color-secondary: var(--secondary);
+  --color-neutral: var(--neutral);
+  --color-neutral-50: var(--neutral-50);
+  --color-neutral-100: var(--neutral-100);
+  --color-neutral-200: var(--neutral-200);
+  --color-neutral-700: var(--neutral-700);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-on-surface: var(--on-surface);
+  --color-on-surface-muted: var(--on-surface-muted);
+  --color-outline: var(--outline);
+  --color-shadow: var(--shadow);
+  --color-error: var(--error);
+
+  --font-heading: var(--font-heading);
+  --font-body: var(--font-body);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-mono);
+
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-full: var(--radius-full);
+
+  /* Bklit chart colors */
+  --color-chart-line-primary: var(--chart-line-primary);
+  --color-chart-line-secondary: var(--chart-line-secondary);
+  --color-chart-brush-border: var(--chart-brush-border);
+  --color-chart-tooltip-background: var(--chart-tooltip-background);
+  --color-chart-tooltip-foreground: var(--chart-tooltip-foreground);
+  --color-chart-tooltip-muted: var(--chart-tooltip-muted);
+  --color-chart-scale-01: var(--chart-scale-01);
+  --color-chart-scale-02: var(--chart-scale-02);
+  --color-chart-scale-03: var(--chart-scale-03);
+  --color-chart-scale-04: var(--chart-scale-04);
+  --color-chart-scale-05: var(--chart-scale-05);
+  --color-chart-scale-mix: var(--chart-scale-mix);
+  --color-chart-scale-pattern-color: var(--chart-scale-pattern-color);
+  --color-chart-segment-line: var(--chart-segment-line);
+  --color-chart-segment-background: var(--chart-segment-background);
+  --color-chart-marker-badge-foreground: var(--chart-marker-badge-foreground);
+  --color-chart-marker-badge-background: var(--chart-marker-badge-background);
+  --color-chart-indicator-secondary-color: var(--chart-indicator-secondary-color);
+  --color-chart-indicator-color: var(--chart-indicator-color);
+  --color-chart-label: var(--chart-label);
+  --color-chart-marker-foreground: var(--chart-marker-foreground);
+  --color-chart-marker-border: var(--chart-marker-border);
+  --color-chart-marker-background: var(--chart-marker-background);
+  --color-chart-grid: var(--chart-grid);
+  --color-chart-crosshair: var(--chart-crosshair);
+  --color-chart-foreground-muted: var(--chart-foreground-muted);
+  --color-chart-foreground: var(--chart-foreground);
+  --color-chart-background: var(--chart-background);
+  --color-chart-negative: var(--chart-negative);
+  --color-chart-positive: var(--chart-positive);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+  }
+}
+
+.kb-prose {
+  color: var(--text-primary);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+.kb-prose h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 1rem 0 0.5rem;
+}
+.kb-prose h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 0.9rem 0 0.4rem;
+}
+.kb-prose h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 0.75rem 0 0.35rem;
+}
+.kb-prose p {
+  margin: 0.45rem 0;
+}
+.kb-prose ul {
+  list-style: disc;
+  padding-left: 1.5rem;
+  margin: 0.5rem 0;
+}
+.kb-prose ol {
+  list-style: decimal;
+  padding-left: 1.5rem;
+  margin: 0.5rem 0;
+}
+.kb-prose blockquote {
+  border-left: 3px solid var(--accent);
+  padding-left: 0.9rem;
+  color: var(--text-secondary);
+  margin: 0.6rem 0;
+}
+.kb-prose code {
+  background-color: var(--bg-tertiary);
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+.kb-prose pre {
+  background-color: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem;
+  overflow-x: auto;
+  margin: 0.75rem 0;
+}
+.kb-prose pre code {
+  background: transparent;
+  padding: 0;
+}
+.kb-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+  font-size: 0.875rem;
+}
+.kb-prose th,
+.kb-prose td {
+  border: 1px solid var(--border);
+  padding: 0.45rem 0.65rem;
+  text-align: left;
+}
+.kb-prose th {
+  background-color: var(--bg-tertiary);
+  font-weight: 600;
+}
+.kb-prose a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.kb-prose img {
+  max-width: 100%;
+  border-radius: 6px;
+  margin: 0.6rem 0;
+}
+
+/* BoardUI React Aria table styling aligned with Chatwoot Modern Support */
+.bui-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.875rem;
+}
+.bui-table th {
+  border-bottom: 1px solid var(--border);
+  background-color: var(--neutral-50);
+  padding: 0.625rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--on-surface-muted);
+}
+.bui-table td {
+  border-bottom: 1px solid var(--border);
+  padding: 0.625rem 0.75rem;
+  color: var(--text-primary);
+  vertical-align: middle;
+}
+.bui-table tbody tr:last-child td {
+  border-bottom: none;
+}
+.bui-table tbody tr:hover td {
+  background-color: var(--neutral-50);
+}
+.bui-table-sm th,
+.bui-table-sm td {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.75rem;
+}
+
+/* Harmonized Bklit chart variables matching Chatwoot Modern Support palette */
+:root {
+  --chart-1: #1875EE;
+  --chart-2: #10B981;
+  --chart-3: #6366F1;
+  --chart-4: #F59E0B;
+  --chart-5: #1C2024;
+  --chart-positive: #10B981;
+  --chart-negative: #EF4444;
+  --chart-background: #FFFFFF;
+  --chart-foreground: #1C2024;
+  --chart-foreground-muted: #6B7280;
+  --chart-line-primary: #1875EE;
+  --chart-line-secondary: #10B981;
+  --chart-crosshair: #1875EE;
+  --chart-grid: #E5E7EB;
+  --chart-brush-border: #E5E7EB;
+  --chart-tooltip-background: #FFFFFF;
+  --chart-tooltip-foreground: #1C2024;
+  --chart-tooltip-muted: #6B7280;
+  --chart-marker-background: #F8FAFC;
+  --chart-marker-border: #E5E7EB;
+  --chart-marker-foreground: #1C2024;
+  --chart-label: #6B7280;
+  --chart-scale-mix: #FFFFFF;
+  --chart-scale-01: #F3F4F6;
+  --chart-scale-02: color-mix(in oklab, var(--chart-1) 30%, var(--chart-scale-mix));
+  --chart-scale-03: color-mix(in oklab, var(--chart-1) 55%, var(--chart-scale-mix));
+  --chart-scale-04: color-mix(in oklab, var(--chart-1) 80%, var(--chart-scale-mix));
+  --chart-scale-05: var(--chart-1);
+  --chart-scale-pattern-color: #FFFFFF;
+  --chart-indicator-color: #1875EE;
+  --chart-indicator-secondary-color: #E5E7EB;
+  --chart-marker-badge-background: #1C2024;
+  --chart-marker-badge-foreground: #FFFFFF;
+  --chart-segment-background: rgb(24 117 238 / 0.06);
+  --chart-segment-line: rgb(24 117 238 / 0.25);
+}
+
+.dark {
+  --chart-1: #3B82F6;
+  --chart-2: #10B981;
+  --chart-3: #818CF8;
+  --chart-4: #FBBF24;
+  --chart-5: #F1F5F9;
+  --chart-positive: #34D399;
+  --chart-negative: #F87171;
+  --chart-background: #161822;
+  --chart-foreground: #F1F5F9;
+  --chart-foreground-muted: #94A3B8;
+  --chart-line-primary: #3B82F6;
+  --chart-line-secondary: #10B981;
+  --chart-crosshair: #3B82F6;
+  --chart-grid: #2D3248;
+  --chart-brush-border: #2D3248;
+  --chart-tooltip-background: #1E2130;
+  --chart-tooltip-foreground: #F1F5F9;
+  --chart-tooltip-muted: #94A3B8;
+  --chart-marker-background: #1E2130;
+  --chart-marker-border: #2D3248;
+  --chart-marker-foreground: #F1F5F9;
+  --chart-label: #94A3B8;
+  --chart-scale-mix: #161822;
+  --chart-scale-01: #1E2130;
+  --chart-scale-02: color-mix(in oklab, var(--chart-1) 35%, var(--chart-scale-mix));
+  --chart-scale-03: color-mix(in oklab, var(--chart-1) 55%, var(--chart-scale-mix));
+  --chart-scale-04: color-mix(in oklab, var(--chart-1) 78%, var(--chart-scale-mix));
+  --chart-scale-05: var(--chart-1);
+  --chart-scale-pattern-color: #161822;
+  --chart-indicator-color: #F1F5F9;
+  --chart-indicator-secondary-color: #1E2130;
+  --chart-marker-badge-background: #F1F5F9;
+  --chart-marker-badge-foreground: #0F1117;
+  --chart-segment-background: rgb(59 130 246 / 0.14);
+  --chart-segment-line: rgb(241 245 249 / 0.25);
+}
+
+/* Chatwoot-inspired Swiss architectural grid & pixel-mosaic primitives */
+.cw-frame {
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+  border-left: 1px solid #F0F0F2;
+  border-right: 1px solid #F0F0F2;
+}
+
+.cw-pixel-band {
+  height: 14px;
+  width: 100%;
+  border-top: 1px solid #EDEDF0;
+  border-bottom: 1px solid #EDEDF0;
+  background-color: #FAFAFB;
+  background-image:
+    linear-gradient(45deg, #E8E8EE 25%, transparent 25%),
+    linear-gradient(-45deg, #E8E8EE 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #E8E8EE 75%),
+    linear-gradient(-45deg, transparent 75%, #E8E8EE 75%);
+  background-size: 8px 8px;
+  background-position: 0 0, 0 4px, 4px -4px, -4px 0;
+}
+
+.cw-dotted-surface {
+  background-color: #FCFCFD;
+  background-image: radial-gradient(#E3E5E9 1px, transparent 0);
+  background-size: 12px 12px;
+}
+
+.cw-grid-lines {
+  background-image:
+    linear-gradient(to right, rgba(28, 32, 36, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(28, 32, 36, 0.04) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+.cw-bento-fluted {
+  height: 14px;
+  width: 100%;
+  border-top: 1px solid #ECECEF;
+  background-image: repeating-linear-gradient(
+    90deg,
+    #F3F4F7 0px,
+    #F3F4F7 3px,
+    #FFFFFF 3px,
+    #FFFFFF 6px
+  );
+}
+
+.cw-eyebrow {
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 14px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #6E7279;
+}
+
+.cw-tag-wrap {
+  display: inline-block;
+  --tag-ink: #1C2024;
+  filter: drop-shadow(3px 3px 0 var(--tag-ink));
+}
+
+.cw-tag-purple {
+  --tag-ink: #2C1D52;
+}
+
+.cw-tag-blue {
+  --tag-ink: #0F2459;
+}
+
+.cw-tag-emerald {
+  --tag-ink: #0B3527;
+}
+
+.cw-tag-amber {
+  --tag-ink: #5C3D05;
+}
+
+.cw-tag-gold {
+  --tag-ink: #3C2B10;
+}
+
+.cw-section-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: #FFFFFF;
+  color: var(--tag-ink);
+  border: 1.5px solid var(--tag-ink);
+  padding: 4px 18px 4px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%);
+}
+
+.cw-sticker-left {
+  background-color: #FFFFFF;
+  border: 1.5px solid #1C2024;
+  border-radius: 6px;
+  box-shadow: 3px 3px 0 #1C2024;
+  transform: rotate(-2deg);
+}
+
+.cw-sticker-right {
+  background-color: #FFFFFF;
+  border: 1.5px solid #1C2024;
+  border-radius: 6px;
+  box-shadow: 3px 3px 0 #1C2024;
+  transform: rotate(2deg);
+}
+
+.cw-mosaic-hero {
+  background-color: #FFFFFF;
+  background-image:
+    radial-gradient(circle at 88% 36%, rgba(24, 117, 238, 0.16) 0%, rgba(24, 117, 238, 0.04) 38%, transparent 66%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(24, 117, 238, 0.06) 0px,
+      rgba(24, 117, 238, 0.06) 6px,
+      transparent 6px,
+      transparent 12px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(24, 117, 238, 0.05) 0px,
+      rgba(24, 117, 238, 0.05) 6px,
+      transparent 6px,
+      transparent 12px
+    );
+}
+
+.cw-mosaic-purple {
+  background-color: #EFEAFF;
+  background-image:
+    linear-gradient(135deg, rgba(126, 91, 220, 0.18) 25%, transparent 25%),
+    linear-gradient(225deg, rgba(126, 91, 220, 0.14) 25%, transparent 25%),
+    linear-gradient(45deg, rgba(126, 91, 220, 0.1) 25%, transparent 25%);
+  background-size: 16px 16px;
+}
+
+.cw-mosaic-blue {
+  background-color: #EAF2FF;
+  background-image:
+    linear-gradient(135deg, rgba(24, 117, 238, 0.16) 25%, transparent 25%),
+    linear-gradient(225deg, rgba(24, 117, 238, 0.12) 25%, transparent 25%),
+    linear-gradient(45deg, rgba(24, 117, 238, 0.08) 25%, transparent 25%);
+  background-size: 16px 16px;
+}
+
+.cw-mosaic-emerald {
+  background-color: #E7F9F1;
+  background-image:
+    linear-gradient(135deg, rgba(21, 154, 108, 0.16) 25%, transparent 25%),
+    linear-gradient(225deg, rgba(21, 154, 108, 0.12) 25%, transparent 25%),
+    linear-gradient(45deg, rgba(21, 154, 108, 0.08) 25%, transparent 25%);
+  background-size: 16px 16px;
+}
+
+.cw-mosaic-amber {
+  background-color: #FFF6DF;
+  background-image:
+    linear-gradient(135deg, rgba(245, 183, 59, 0.22) 25%, transparent 25%),
+    linear-gradient(225deg, rgba(245, 183, 59, 0.15) 25%, transparent 25%),
+    linear-gradient(45deg, rgba(245, 183, 59, 0.1) 25%, transparent 25%);
+  background-size: 16px 16px;
+}
+
+.cw-mosaic-gold {
+  background-color: #FFCB47;
+  background-image:
+    linear-gradient(to right, rgba(60, 43, 16, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(60, 43, 16, 0.06) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+.cw-btn-secondary {
+  background-color: #FFFFFF;
+  color: #1C2024;
+  box-shadow: inset 0 0 0 1px #D9DBE0, 0 1px 2px rgba(28, 32, 36, 0.06);
+}
+
+.cw-btn-secondary:hover {
+  background-color: #F8FAFC;
+}
+
+.cw-btn-gold-dark {
+  background-color: #3C2B10;
+  color: #FFFFFF;
+  box-shadow: 0 2px 0 #1F1608;
+}
+
+.cw-btn-gold-dark:hover {
+  background-color: #2C1F0B;
+}
+
+.cw-btn-gold-light {
+  background-color: #FFF6DC;
+  color: #3C2B10;
+  border: 1px solid rgba(60, 43, 16, 0.2);
+  box-shadow: 0 2px 0 #C9962B;
+}
+
+.cw-btn-gold-light:hover {
+  background-color: #FFFFFF;
+}
