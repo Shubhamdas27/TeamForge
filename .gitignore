@@ -36,3 +36,10 @@ backend/uploads/
 
 # Embedded external skill git repo
 andrej-karpathy-skills/
+
+# Vercel local project state
+.vercel
+frontend/.vercel
+
+.vercel
+.env*
